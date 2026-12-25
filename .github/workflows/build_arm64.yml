@@ -20,8 +20,9 @@ jobs:
       - name: Configure & Build with Official ARM64 Preset
         run: |
           git config --global --add safe.directory '*'
-          cmake --preset pr-non-maintainer-arm64 -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DUSE_ENTERPRISE=ON -DUSE_STRICT_OPENSSL_VERSION=OFF -DSTATIC_EXECUTABLES=OFF
-          ninja -C build arangod arangosh
+          sed -i '/enterprise::SmartGraphProvider/d' arangod/Graph/algorithm-aliases.h
+          cmake --preset pr-non-maintainer-arm64 -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DUSE_ENTERPRISE=OFF -DUSE_STRICT_OPENSSL_VERSION=OFF -DSTATIC_EXECUTABLES=OFF
+          ninja -C build -j 3 arangod arangosh
       - name: Package ARM64 tar.gz
         run: |
           mkdir -p dist/bin
