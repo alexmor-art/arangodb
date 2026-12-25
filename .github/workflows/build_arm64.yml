@@ -1,0 +1,35 @@
+name: Build ArangoDB ARM64
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/build_arm64.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Install build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build python3 libssl-dev libjemalloc-dev ccache
+      - name: Configure & Build arangod
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DUSE_MAINTAINER_MODE=OFF -DUSE_GOOGLE_TESTS=OFF -DUSE_JEMALLOC=ON
+          ninja -C build arangod arangosh
+      - name: Package ARM64 tar.gz
+        run: |
+          mkdir -p dist/bin
+          cp build/bin/arangod build/bin/arangosh dist/bin/
+          cp -r js dist/
+          tar -czf arangodb-arm64.tar.gz -C dist .
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: arm64-build
+          files: arangodb-arm64.tar.gz
