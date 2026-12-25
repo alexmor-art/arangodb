@@ -15,10 +15,10 @@ jobs:
         with:
           fetch-depth: 1
           submodules: recursive
-      - name: Install Clang & build deps
+      - name: Install Clang, OpenMP & build deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang lld llvm cmake ninja-build python3 libssl-dev libjemalloc-dev ccache
+          sudo apt-get install -y clang lld llvm libomp-dev cmake ninja-build python3 libssl-dev libjemalloc-dev ccache
       - name: Configure & Build arangod
         run: |
           cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld" -DUSE_MAINTAINER_MODE=OFF -DUSE_GOOGLE_TESTS=OFF -DUSE_V8=OFF -DUSE_JEMALLOC=ON
